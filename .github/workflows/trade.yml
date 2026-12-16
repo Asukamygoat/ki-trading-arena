@@ -1,0 +1,63 @@
+name: Trading-Lauf
+
+on:
+  schedule:
+    # Stuendlich waehrend der US-Boersenzeit (UTC, deckt Sommer- und Winterzeit ab).
+    # Ob wirklich offen ist, prueft das Programm selbst.
+    - cron: "40 13-20 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: "pruefen = Quellen und KIs testen (kostet wenige Cent), handeln = echter Lauf mit Spielgeld"
+        type: choice
+        options: [pruefen, handeln]
+        default: pruefen
+      auftrag:
+        description: "Optionaler Hinweis an die KIs, gilt nur fuer diesen Lauf"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trading
+  cancel-in-progress: false
+
+jobs:
+  lauf:
+    # Geplante Laeufe starten erst, wenn die Variable ARENA_AKTIV auf "ja" steht
+    if: github.event_name == 'workflow_dispatch' || vars.ARENA_AKTIV == 'ja'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SEC_KONTAKT: ${{ secrets.SEC_KONTAKT }}
+      X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Probelauf
+        if: inputs.modus == 'pruefen'
+        run: python -m arena.lauf --pruefen
+      - name: Handeln (Spielgeld)
+        if: inputs.modus != 'pruefen'
+        run: python -m arena.lauf
+        env:
+          AUFTRAG: ${{ inputs.auftrag }}
+      - name: Stand speichern
+        if: inputs.modus != 'pruefen'
+        run: |
+          git config user.name "trading-arena"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p daten
+          git add docs daten
+          git diff --cached --quiet && exit 0
+          git commit -m "Lauf $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git pull --rebase
+          git push

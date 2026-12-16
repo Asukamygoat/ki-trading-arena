@@ -1,0 +1,34 @@
+{
+  "startkapital": 10000,
+  "dauer_tage": 30,
+  "symbole": ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "JPM", "GS", "V",
+              "UNH", "LLY", "JNJ", "XOM", "CVX", "WMT", "COST", "KO", "CAT", "DIS"],
+  "benchmark": "SPY",
+  "kosten_pro_trade": 0.001,
+  "max_gewicht": 0.25,
+  "min_trade_anteil": 0.02,
+  "zufallsbots": 100,
+  "news_pro_symbol": 3,
+  "news_mindestalter_minuten": 20,
+  "x_posts_pro_abruf": 20,
+  "ki_abstand_stunden": 3,
+  "aufwand": "medium",
+  "max_antwort_token": 16000,
+  "kis": {
+    "claude": {
+      "name": "Claude Sonnet 5.5", "kurz": "Claude",
+      "anbieter": "anthropic", "modell": "claude-sonnet-5-5", "schluessel": "ANTHROPIC_API_KEY",
+      "preis_input_pro_mio": 2, "preis_output_pro_mio": 10, "budget_usd": 4.5
+    },
+    "chatgpt": {
+      "name": "ChatGPT (GPT-6.2 Sol)", "kurz": "ChatGPT",
+      "anbieter": "openai", "modell": "gpt-6.2-sol", "schluessel": "OPENAI_API_KEY",
+      "preis_input_pro_mio": 2, "preis_output_pro_mio": 10, "budget_usd": 4.5
+    },
+    "gemini": {
+      "name": "Gemini 4 Neon", "kurz": "Gemini",
+      "anbieter": "google", "modell": "gemini-4-neon", "schluessel": "GEMINI_API_KEY",
+      "preis_input_pro_mio": 3, "preis_output_pro_mio": 15, "budget_usd": 9
+    }
+  }
+}
