@@ -45,10 +45,19 @@ class Live:
     def kurse(self):
         """Stundenkurse und Tageskurse. Liefert (stunden, tage, splits)."""
         import yfinance as yf
-        stunden = yf.download(self.alle, period="1mo", interval="1h", auto_adjust=False,
-                              progress=False)["Close"]
-        roh = yf.download(self.alle, period="6mo", interval="1d", auto_adjust=False,
-                          actions=True, progress=False)
+        # threads=False: parallele Abrufe sperren sich gegenseitig den Yahoo-Zwischenspeicher
+        # ("database is locked"). Fehlende Symbole werden bis zu dreimal nachgeladen.
+        def laden(**kw):
+            erg = None
+            for _ in range(3):
+                erg = yf.download(self.alle, auto_adjust=False, progress=False, threads=False, **kw)
+                fehlt = [c for c, v in erg["Close"].items() if v.dropna().empty]
+                if not fehlt:
+                    break
+                time.sleep(2)
+            return erg
+        stunden = laden(period="1mo", interval="1h")["Close"]
+        roh = laden(period="6mo", interval="1d", actions=True)
         stunden.index = pd.to_datetime(stunden.index, utc=True)
         splits = []
         if "Stock Splits" in roh.columns.get_level_values(0):
@@ -84,7 +93,8 @@ class Live:
         return aus
 
     def quartalszahlen(self):
-        kontakt = os.environ.get("SEC_KONTAKT")
+        # Unsichtbare Zeichen (Zeilenumbruch beim Einfuegen) machen den HTTP-Header ungueltig
+        kontakt = "".join(c for c in os.environ.get("SEC_KONTAKT", "") if 32 < ord(c) < 127)
         if not kontakt:
             return None
         kopf = {"User-Agent": f"ki-trading-arena {kontakt}"}
