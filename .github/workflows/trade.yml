@@ -4,7 +4,7 @@ on:
   schedule:
     # Stuendlich waehrend der US-Boersenzeit (UTC, deckt Sommer- und Winterzeit ab).
     # Ob wirklich offen ist, prueft das Programm selbst.
-    - cron: "40 13-20 * * 1-5"
+    - cron: "17 13-20 * * 1-5"
   workflow_dispatch:
     inputs:
       modus:
